@@ -1,0 +1,47 @@
+---
+const { title = 'Golforb', description = 'Golf tournaments & leagues' } = Astro.props;
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-white text-gray-900">
+    <header class="border-b">
+      <nav class="mx-auto max-w-6xl px-4 py-4 flex items-center justify-between">
+       <!-- New -->
+<a href="/" class="flex items-center gap-2">
+  <img
+    src="/images/golforb-logo.svg"
+    alt="Golforb"
+    class="h-8 w-auto"
+    loading="eager"
+    decoding="async"
+  />
+  <span class="sr-only">Golforb</span>
+</a>
+        <div class="flex items-center gap-6">
+          <a href="#features" class="hover:text-brand-700">Features</a>
+          <a href="#screens" class="hover:text-brand-700">Screens</a>
+          <a href="#demo" class="hover:text-brand-700">Demo</a>
+          <a href="/pricing" class="hover:text-brand-700">Pricing</a>
+          <a href="/blog" class="hover:text-brand-700">Blog</a>
+          <a href="/contact" class="rounded-md bg-brand-600 px-3 py-2 text-white">Contact</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="mt-20 border-t">
+      <div class="mx-auto max-w-6xl px-4 py-10 text-sm text-gray-600 flex flex-col md:flex-row gap-4 md:items-center md:justify-between">
+        <p>© {new Date().getFullYear()} Golforb. All rights reserved.</p>
+        <p>Made with Astro.</p>
+      </div>
+    </footer>
+  </body>
+</html>

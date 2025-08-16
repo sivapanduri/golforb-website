@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/blocks/Hero.astro';
+import FeatureList from '@/components/blocks/FeatureList.astro';
+import Screens from '@/components/blocks/Screens.astro';
+import DemoCTA from '@/components/blocks/DemoCTA.astro';
+import { getEntry } from 'astro:content';
+
+const home = await getEntry('pages', 'home');
+const { data } = home;
+---
+<BaseLayout title={data.title} description={data.description}>
+  <Hero {...data.hero} />
+
+  <section id="features" class="scroll-mt-24">
+    <FeatureList heading={data.sections?.find(s=>s.type==='features')?.heading}
+      items={data.sections?.find(s=>s.type==='features')?.items || []} />
+  </section>
+
+  <section id="screens" class="scroll-mt-24">
+    <Screens heading={data.sections?.find(s=>s.type==='screens')?.heading} />
+  </section>
+
+  <section id="demo" class="scroll-mt-24">
+    <DemoCTA heading={data.sections?.find(s=>s.type==='demo')?.heading} />
+  </section>
+</BaseLayout>

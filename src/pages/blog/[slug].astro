@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCollection, getEntryBySlug } from 'astro:content';
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((p) => ({ params: { slug: p.slug } }));
+}
+const { slug } = Astro.params;
+const post = await getEntryBySlug('blog', slug);
+---
+<BaseLayout title={`${post?.data.title} — Golforb`} description={post?.data.description}>
+  <article class="prose mx-auto max-w-3xl px-4 py-12">
+    <h1>{post?.data.title}</h1>
+    <p class="!mt-0 text-sm text-gray-600">{post?.data.date} · {post?.data.author}</p>
+    <Fragment set:html={post?.body} />
+  </article>
+</BaseLayout>

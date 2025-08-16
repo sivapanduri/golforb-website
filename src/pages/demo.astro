@@ -1,0 +1,250 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+<BaseLayout title="Live Demo — Golforb" description="Experience live golf scoring and leaderboards.">
+  <!-- Context banner -->
+<section class="mx-auto max-w-6xl px-4 pt-8 pb-4">
+  <div id="demo-banner" class="rounded-md border p-4 bg-white" aria-live="polite">
+    <div class="flex items-start gap-3">
+      <!-- live pulse -->
+      <span class="relative mt-1.5 inline-flex h-3 w-3">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+        <span class="relative inline-flex h-3 w-3 rounded-full bg-green-500"></span>
+      </span>
+
+      <div class="flex-1">
+        <!-- Top line -->
+        <p class="text-sm">
+          <strong id="event-name">Weekend Event — Stableford (Round 1)</strong>
+          <span class="text-gray-600"> • <span id="asof">as of --:--:--</span></span>
+        </p>
+
+        <!-- Live stats -->
+        <ul class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-700">
+          <li><span class="text-gray-500">Groups on course:</span> <span id="groups">--/--</span></li>
+          <li><span class="text-gray-500">Holes played:</span> <span id="holes">--</span></li>
+          <li><span class="text-gray-500">Updates/min:</span> <span id="rate">--</span></li>
+          <li><span class="text-gray-500">Leader:</span> <span id="leader">—</span></li>
+        </ul>
+
+        <!-- Secondary line (format / tee info, purely illustrative) -->
+        <p class="mt-2 text-xs text-gray-500" id="meta">Format: Net Stableford • Tees: Mixed • Field: 72 players</p>
+      </div>
+
+      <a href="/contact" class="rounded border px-3 py-1 text-sm hover:bg-gray-50">Request guided demo</a>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+(() => {
+  // ---- Mock config (tweak freely) ----
+  const event = {
+    name: 'Weekend Event — Stableford',
+    round: 1,
+    groupsTotal: 18,   // number of groups on course
+    holesPerRound: 18,
+    players: 72,
+    leaders: ['A. Sharma', 'R. Singh', 'K. Mehta', 'J. Kapoor', 'P. Rao']
+  };
+
+  // ---- DOM refs ----
+  const $id = (x) => document.getElementById(x);
+  const el = {
+    name: $id('event-name'),
+    asof: $id('asof'),
+    groups: $id('groups'),
+    holes: $id('holes'),
+    rate: $id('rate'),
+    leader: $id('leader'),
+    meta: $id('meta'),
+  };
+
+  // ---- Sim state ----
+  const totalHoleUnits = event.groupsTotal * event.holesPerRound;
+  let groupsOnCourse = Math.max(10, Math.floor(event.groupsTotal * 0.7));
+  let holeUnitsPlayed = groupsOnCourse * 6 + Math.floor(Math.random() * 12); // start somewhere mid-front-9
+  let leaderToPar = -2; // leader score relative to par
+
+  function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+  function nowTime() {
+    // Show local time; your real API can return ISO and you can format it
+    return new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  function fmtScore(n) { return n > 0 ? `+${n}` : `${n}`; }
+
+  function tick() {
+    // progress holes
+    const increment = Math.floor(Math.random() * 5); // 0–4 hole-units
+    holeUnitsPlayed = clamp(holeUnitsPlayed + increment, 0, totalHoleUnits);
+
+    // occasionally a new group starts / finishes
+    if (Math.random() < 0.2 && groupsOnCourse < event.groupsTotal) groupsOnCourse++;
+    if (Math.random() < 0.1 && groupsOnCourse > 2) groupsOnCourse--;
+
+    // occasional birdie for excitement
+    if (Math.random() < 0.25 && leaderToPar > -9) leaderToPar--; // better score
+
+    // updates per minute (fake)
+    const rate = (3 + Math.random() * 6).toFixed(1);
+
+    // pick a leader display name
+    const name = event.leaders[Math.floor(Math.random() * event.leaders.length)];
+
+    // ---- Update DOM ----
+    el.name.textContent = `${event.name} (Round ${event.round})`;
+    el.asof.textContent = `as of ${nowTime()}`;
+    el.groups.textContent = `${clamp(groupsOnCourse, 0, event.groupsTotal)}/${event.groupsTotal}`;
+    el.holes.textContent = `${holeUnitsPlayed} / ${totalHoleUnits}`;
+    el.rate.textContent = rate;
+    el.leader.textContent = `${name} (${fmtScore(leaderToPar)})`;
+    el.meta.textContent = `Format: Net Stableford • Tees: Mixed • Field: ${event.players} players`;
+  }
+
+  tick();
+  const interval = setInterval(tick, 3000);
+
+  // optional: stop ticking when leaving the page
+  window.addEventListener('beforeunload', () => clearInterval(interval));
+})();
+</script>
+
+
+  <!-- Tabs -->
+  <section class="mx-auto max-w-6xl px-4 pb-4">
+  <div class="flex flex-wrap gap-2" id="tabs">
+    <button data-tab="overview" class="rounded border px-3 py-1 text-sm hover:bg-gray-50 bg-brand-600 border-brand-600 text-white">Overview</button>
+    <button data-tab="stableford" class="rounded border px-3 py-1 text-sm hover:bg-gray-50">Stableford</button>
+    <button data-tab="better-ball" class="rounded border px-3 py-1 text-sm hover:bg-gray-50">Better&nbsp;Ball</button>
+    <button data-tab="alternate-shot" class="rounded border px-3 py-1 text-sm hover:bg-gray-50">Alternate&nbsp;Shot</button>
+    <button data-tab="scramble" class="rounded border px-3 py-1 text-sm hover:bg-gray-50">Scramble</button>
+    <button data-tab="match-play" class="rounded border px-3 py-1 text-sm hover:bg-gray-50">Match&nbsp;Play</button>
+    <button data-tab="league-round" class="rounded border px-3 py-1 text-sm hover:bg-gray-50">League</button>
+    <div class="ml-auto flex gap-2">
+      <a href="/contact" class="rounded bg-brand-600 px-4 py-2 text-white">Request a guided demo</a>
+    </div>
+  </div>
+</section>
+
+  <!-- Panels -->
+  <section class="mx-auto max-w-6xl px-4 pb-20">
+    <div class="grid gap-10 md:grid-cols-2">
+      <div class="space-y-10 md:col-span-2">
+        <div data-panel="overview">
+          <h2 class="text-xl font-semibold mb-3">Product Overview</h2>
+          <div class="aspect-video overflow-hidden rounded-xl border">
+            <video controls preload="none" playsinline poster="/videos/overview-poster.webp" width="1280" height="720">
+              <source data-src="/videos/overview.mp4" type="video/mp4" />
+              <track kind="captions" src="/videos/overview.vtt" srclang="en" label="English" default />
+            </video>
+          </div>
+          <p class="mt-2 text-sm text-gray-600">2-min overview (placeholder).</p>
+        </div>
+
+        <div data-panel="stableford" hidden>
+          <h2 class="text-xl font-semibold mb-3">Stableford</h2>
+          <div class="aspect-video overflow-hidden rounded-xl border">
+            <video controls preload="none" playsinline poster="/videos/stableford-poster.webp" width="1280" height="720">
+              <source data-src="/videos/stableford.mp4" type="video/mp4" />
+              <track kind="captions" src="/videos/stableford.vtt" srclang="en" label="English" default />
+            </video>
+          </div>
+        </div>
+
+        <div data-panel="better-ball" hidden>
+          <h2 class="text-xl font-semibold mb-3">Better Ball</h2>
+          <div class="aspect-video overflow-hidden rounded-xl border">
+            <video controls preload="none" playsinline poster="/videos/better-ball-poster.webp" width="1280" height="720">
+              <source data-src="/videos/better-ball.mp4" type="video/mp4" />
+              <track kind="captions" src="/videos/better-ball.vtt" srclang="en" label="English" default />
+            </video>
+          </div>
+        </div>
+
+        <div data-panel="alternate-shot" hidden>
+          <h2 class="text-xl font-semibold mb-3">Alternate Shot</h2>
+          <div class="aspect-video overflow-hidden rounded-xl border">
+            <video controls preload="none" playsinline poster="/videos/alternate-shot-poster.webp" width="1280" height="720">
+              <source data-src="/videos/alternate-shot.mp4" type="video/mp4" />
+              <track kind="captions" src="/videos/alternate-shot.vtt" srclang="en" label="English" default />
+            </video>
+          </div>
+        </div>
+
+        <div data-panel="scramble" hidden>
+          <h2 class="text-xl font-semibold mb-3">Two-Ball Scramble</h2>
+          <div class="aspect-video overflow-hidden rounded-xl border">
+            <video controls preload="none" playsinline poster="/videos/scramble-poster.webp" width="1280" height="720">
+              <source data-src="/videos/scramble.mp4" type="video/mp4" />
+              <track kind="captions" src="/videos/scramble.vtt" srclang="en" label="English" default />
+            </video>
+          </div>
+        </div>
+
+        <div data-panel="match-play" hidden>
+          <h2 class="text-xl font-semibold mb-3">Match Play</h2>
+          <div class="aspect-video overflow-hidden rounded-xl border">
+            <video controls preload="none" playsinline poster="/videos/match-play-poster.webp" width="1280" height="720">
+              <source data-src="/videos/match-play.mp4" type="video/mp4" />
+              <track kind="captions" src="/videos/match-play.vtt" srclang="en" label="English" default />
+            </video>
+          </div>
+        </div>
+
+        <div data-panel="league-round" hidden>
+          <h2 class="text-xl font-semibold mb-3">League & Season Rankings</h2>
+          <div class="aspect-video overflow-hidden rounded-xl border">
+            <video controls preload="none" playsinline poster="/videos/league-round-poster.webp" width="1280" height="720">
+              <source data-src="/videos/league-round.mp4" type="video/mp4" />
+              <track kind="captions" src="/videos/league-round.vtt" srclang="en" label="English" default />
+            </video>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Page script: tabs + lazy attach video sources + analytics hooks -->
+  <script is:inline>
+(() => {
+  const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+  const tabs = $$('#tabs [data-tab]');
+  const panels = $$('[data-panel]');
+
+  function activate(tab) {
+    const name = tab.getAttribute('data-tab');
+
+    // Show the matching panel + lazy attach sources
+    panels.forEach(p => {
+      const active = p.getAttribute('data-panel') === name;
+      p.hidden = !active;
+      if (active) {
+        $$('video source[data-src]', p).forEach(src => {
+          if (!src.getAttribute('src')) {
+            src.setAttribute('src', src.getAttribute('data-src'));
+            src.removeAttribute('data-src');
+            src.closest('video')?.load();
+          }
+        });
+      }
+    });
+
+    // Toggle active styles on tabs
+    tabs.forEach(t => {
+      const isActive = t === tab;
+      t.classList.toggle('bg-brand-600', isActive);
+      t.classList.toggle('border-brand-600', isActive);
+      t.classList.toggle('text-white', isActive);
+    });
+
+    // Optional analytics
+    if (window.plausible) plausible('demo_tab', { props: { tab: name } });
+  }
+
+  tabs.forEach(t => t.addEventListener('click', () => activate(t)));
+  // Activate first tab on load
+  if (tabs[0]) activate(tabs[0]);
+})();
+</script>
+
+</BaseLayout>

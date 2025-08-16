@@ -1,0 +1,60 @@
+local_backend: true
+backend:  
+  name: git-gateway
+  branch: main
+
+media_folder: "public/uploads"
+public_folder: "/uploads"
+
+site_url: "https://www.golforb.com"
+logo_url: "/favicon.svg"
+slug:
+  encoding: "ascii"
+  clean_accents: true
+
+publish_mode: editorial_workflow
+
+collections:
+  - name: "pages"
+    label: "Pages"
+    folder: "src/content/pages"
+    create: true
+    format: frontmatter
+    extension: mdx
+    fields:
+      - {label: Title, name: title, widget: string}
+      - {label: Description, name: description, widget: text}
+      - label: Hero
+        name: hero
+        widget: object
+        fields:
+          - {label: Eyebrow, name: eyebrow, widget: string, required: false}
+          - {label: Headline, name: headline, widget: string}
+          - {label: Subhead, name: subhead, widget: text}
+          - {label: CTA Label, name: ctaLabel, widget: string, required: false}
+          - {label: CTA Href, name: ctaHref, widget: string, required: false}
+      - label: Sections
+        name: sections
+        widget: list
+        required: false
+        fields:
+          - {label: Type, name: type, widget: select, options: ["features","screens","demo","testimonials","faq"]}
+          - {label: Heading, name: heading, widget: string, required: false}
+          - {label: Items, name: items, widget: list, required: false, fields:
+              [{label: Title, name: title, widget: string, required: false},
+               {label: Desc, name: desc, widget: text, required: false},
+               {label: Icon, name: icon, widget: string, required: false}]}
+  - name: "blog"
+    label: "Blog"
+    folder: "src/content/blog"
+    create: true
+    slug: "{{year}}-{{month}}-{{slug}}"
+    format: frontmatter
+    extension: mdx
+    fields:
+      - {label: Title, name: title, widget: string}
+      - {label: Description, name: description, widget: text}
+      - {label: Date, name: date, widget: datetime}
+      - {label: Author, name: author, widget: string}
+      - {label: Tags, name: tags, widget: list, required: false}
+      - {label: Body, name: body, widget: markdown}

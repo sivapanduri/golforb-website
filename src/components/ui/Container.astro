@@ -1,0 +1,6 @@
+---
+const { class: klass = '' } = Astro.props;
+---
+<div class={`mx-auto max-w-6xl px-4 ${klass}`}>
+  <slot />
+</div>

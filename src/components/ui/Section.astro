@@ -1,0 +1,6 @@
+---
+const { id, class: klass = '' } = Astro.props;
+---
+<section id={id} class={`py-16 md:py-24 ${klass}`}>
+  <slot />
+</section>

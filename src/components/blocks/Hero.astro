@@ -1,0 +1,36 @@
+---
+import Container from '@/components/ui/Container.astro';
+const { eyebrow, headline, subhead, ctaLabel = 'View Live Demo', ctaHref = '#demo' } = Astro.props;
+---
+<section
+  class="relative overflow-hidden
+         min-h-[620px] md:min-h-[72vh]
+         pt-24 md:pt-28 pb-16 md:pb-24
+         flex items-center"
+>
+  <!-- Background image layer -->
+  <div class="absolute inset-0 -z-10">
+    <img
+      src="/images/hero-bg.webp"
+      alt=""
+      class="h-full w-full object-cover object-center opacity-70"
+      width="2400"
+      height="1200"
+      loading="eager"
+      decoding="async"
+    />
+    <!-- Gradient overlay for text contrast (tune or remove if not needed) -->
+    <div class="absolute inset-0 bg-gradient-to-b from-white/70 via-white/40 to-white/90"></div>
+  </div>
+
+  <Container class="text-center md:text-left">
+    {eyebrow && <p class="text-sm font-semibold text-brand-700">{eyebrow}</p>}
+    <h1 class="mt-2 text-4xl md:text-5xl font-extrabold tracking-tight">{headline}</h1>
+    <p class="mt-4 text-lg text-gray-700">{subhead}</p>
+    <div class="mt-8">
+      <a href={ctaHref} class="inline-block rounded-xl bg-brand-600 px-6 py-3 text-white font-semibold hover:bg-brand-700">
+        {ctaLabel}
+      </a>
+    </div>
+  </Container>
+</section>
